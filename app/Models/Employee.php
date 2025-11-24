@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Employee extends Model
 {
     use HasFactory;
 
     protected $fillable = [
+        'uuid',
         'first_name',
         'last_name',
         'email',
@@ -25,8 +27,17 @@ class Employee extends Model
     protected $casts = [
         'hire_date' => 'date',
         'salary' => 'decimal:2',
+        'uuid' => 'string',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $employee) {
+            if (empty($employee->uuid)) {
+                $employee->uuid = (string) Str::uuid();
+            }
+        });
+    }
 
     public function department(): BelongsTo
     {

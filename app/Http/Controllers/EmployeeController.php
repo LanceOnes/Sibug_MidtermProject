@@ -30,7 +30,12 @@ class EmployeeController extends Controller
     {
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
+            'last_name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('employees')->where(fn ($query) => $query->where('first_name', $request->first_name)),
+            ],
             'email' => 'required|email|unique:employees,email|max:255',
             'phone' => 'nullable|string|max:20',
             'hire_date' => 'required|date',
@@ -59,7 +64,14 @@ class EmployeeController extends Controller
     {
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
+            'last_name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('employees')
+                    ->where(fn ($query) => $query->where('first_name', $request->first_name))
+                    ->ignore($employee->id),
+            ],
             'email' => ['required', 'email', 'max:255', Rule::unique('employees')->ignore($employee->id)],
             'phone' => 'nullable|string|max:20',
             'hire_date' => 'required|date',

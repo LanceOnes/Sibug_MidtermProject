@@ -31,7 +31,7 @@
                         autofocus
                         autocomplete="email"
                         placeholder="email@example.com"
-                        class="block w-full pl-10 pr-3 py-2.5 border border-zinc-300 dark:border-zinc-600 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        class="block w-full pl-10 pr-3 py-2.5 border border-zinc-300 dark:border-[#507382]/40 rounded-lg bg-white dark:bg-[#152032]/60 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300"
                     />
                 </div>
                 @error('email')
@@ -57,7 +57,7 @@
                         required
                         autocomplete="current-password"
                         placeholder="Password"
-                        class="block w-full pl-10 pr-10 py-2.5 border border-zinc-300 dark:border-zinc-600 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        class="block w-full pl-10 pr-10 py-2.5 border border-zinc-300 dark:border-[#507382]/40 rounded-lg bg-white dark:bg-[#152032]/60 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300"
                     />
                     <button
                         type="button"
@@ -100,7 +100,7 @@
             <!-- Submit Button -->
             <button
                 type="submit"
-                class="w-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 py-2.5 px-4 rounded-lg font-medium hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-2.5 px-4 rounded-lg font-medium hover:from-blue-500 hover:to-blue-600 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 data-test="login-button"
             >
                 {{ __('Log in') }}

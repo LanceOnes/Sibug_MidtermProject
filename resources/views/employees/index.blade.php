@@ -1,9 +1,9 @@
-<x-layouts.app :title="__('Dashboard')">
-    <div class="flex h-full w-full flex-1 flex-col gap-6 bg-gradient-to-br from-[#152032] to-[#507382] p-6 min-h-screen">
+    <x-layouts.app :title="__('Dashboard')">
+        <div class="dashboard-section flex h-full w-full flex-1 flex-col gap-8 bg-gradient-to-br from-[#152032] to-[#507382] p-6 md:p-10 min-h-screen text-base md:text-lg">
 
         <!-- Statistics Cards -->
-        <div class="grid gap-4 md:grid-cols-3">
-            <div class="rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-blue-400/50 cursor-pointer">
+        <div class="grid gap-6 md:grid-cols-3">
+            <div class="stats-card rounded-2xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 p-8 shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-blue-400/50 cursor-pointer">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-zinc-400">Total Employees</p>
@@ -17,7 +17,7 @@
                 </div>
             </div>
 
-            <div class="rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-emerald-400/50 cursor-pointer">
+            <div class="stats-card rounded-2xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 p-8 shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-emerald-400/50 cursor-pointer">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-zinc-400">Total Departments</p>
@@ -31,7 +31,7 @@
                 </div>
             </div>
 
-            <div class="rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-violet-400/50 cursor-pointer">
+            <div class="stats-card rounded-2xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 p-8 shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-violet-400/50 cursor-pointer">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-zinc-400">System Status</p>
@@ -89,7 +89,7 @@
                             <label for="department_id" class="mb-1 block text-xs font-medium text-zinc-300">Department</label>
                             <select name="department_id" id="department_id"
                                 class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300">
-                                <option value="">Select Department (Optional)</option>
+                                <option value="">Select Department</option>
                                 @foreach($departments as $department)
                                     <option value="{{ $department->id }}" {{ old('department_id') == $department->id ? 'selected' : '' }}>
                                         {{ $department->name }}
@@ -116,7 +116,6 @@
                 </div>
             </div>
 
-            <!-- Employees Table -->
             <div class="lg:col-span-2">
                 <div class="rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
                     <div class="border-b border-[#507382]/30 px-6 py-4">
@@ -195,7 +194,7 @@
         </div>
     </div>
 
-    <!-- Delete Confirmation Modal -->
+  
     <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
         <div class="w-full max-w-md rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032] to-[#507382] p-6 shadow-2xl backdrop-blur-sm">
             <h2 class="mb-4 text-lg font-semibold text-white">Confirm Delete</h2>
@@ -213,7 +212,7 @@
         </div>
     </div>
 
-    <!-- Edit Modal -->
+   
     <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
         <div class="w-full max-w-md rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032] to-[#507382] p-6 shadow-2xl backdrop-blur-sm">
             <h2 class="mb-4 text-lg font-semibold text-white">Edit Employee</h2>
@@ -285,7 +284,7 @@
     <script>
         const baseUrl = '{{ url('/') }}';
         
-        // Load positions by department
+       
         async function loadPositions(departmentId, positionSelectId, selectedPositionId = null) {
             const positionSelect = document.getElementById(positionSelectId);
             
@@ -351,14 +350,14 @@
             document.getElementById('editModal').classList.remove('flex');
         }
 
-        // Close modal when clicking outside
+        
         document.getElementById('editModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeEditModal();
             }
         });
 
-        // Delete Modal Functions
+        
         function openDeleteModal(id, name, type) {
             const modal = document.getElementById('deleteModal');
             const form = document.getElementById('deleteForm');
@@ -382,11 +381,52 @@
             modal.classList.remove('flex');
         }
 
-        // Close delete modal when clicking outside
+       
         document.getElementById('deleteModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeDeleteModal();
             }
         });
     </script>
+
+        <style>
+            .dashboard-section label,
+            .dashboard-section select,
+            .dashboard-section input,
+            .dashboard-section textarea {
+                font-size: 1.05rem;
+            }
+
+            .dashboard-section input,
+            .dashboard-section select,
+            .dashboard-section textarea {
+                padding: 0.85rem 1rem;
+                border-radius: 0.9rem;
+            }
+
+            .dashboard-section button {
+                font-size: 1.05rem;
+                padding: 0.85rem 1rem;
+            }
+
+            .dashboard-section table thead th {
+                font-size: 0.95rem;
+                letter-spacing: 0.08em;
+                padding: 1rem 1.25rem;
+            }
+
+            .dashboard-section table tbody td {
+                font-size: 1.05rem;
+                padding: 1.1rem 1.25rem;
+            }
+
+            .dashboard-section .stats-card p:first-child {
+                font-size: 1rem;
+                letter-spacing: 0.08em;
+            }
+
+            .dashboard-section .stats-card p:last-child {
+                font-size: 2.5rem;
+            }
+        </style>
 </x-layouts.app>

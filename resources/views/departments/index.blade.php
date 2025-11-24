@@ -1,5 +1,5 @@
-<x-layouts.app :title="__('Department Management')">
-    <div class="flex h-full w-full flex-1 flex-col gap-6 bg-gradient-to-br from-[#152032] to-[#507382] p-6 min-h-screen">
+    <x-layouts.app :title="__('Department Management')">
+        <div class="management-section flex h-full w-full flex-1 flex-col gap-8 bg-gradient-to-br from-[#152032] to-[#507382] p-6 md:p-10 min-h-screen text-base md:text-lg">
         <!-- Toast Notifications -->
         <x-toast />
 
@@ -18,7 +18,14 @@
                         <div>
                             <label for="description" class="mb-1 block text-sm font-medium text-zinc-300">Description</label>
                             <textarea name="description" id="description" rows="4"
-                                class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">{{ old('description') }}</textarea>
+                                class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300">{{ old('description') }}</textarea>
+                        </div>
+                        <div>
+                            <label for="positions" class="mb-1 block text-sm font-medium text-zinc-300">Positions</label>
+                            <input type="text" name="positions" id="positions" value="{{ old('positions') }}"
+                                placeholder="e.g., Manager, Coordinator, Specialist (comma-separated)"
+                                class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300">
+                            <p class="mt-1 text-xs text-zinc-400">Enter positions separated by commas</p>
                         </div>
                         <button type="submit" class="w-full rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 text-sm font-medium text-white shadow-lg transition-all duration-300 hover:from-blue-500 hover:to-blue-600 hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#152032]">
                             Add Department
@@ -39,6 +46,7 @@
                                 <tr>
                                     <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Name</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Description</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Positions</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Employees</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Actions</th>
                                 </tr>
@@ -53,24 +61,29 @@
                                             {{ $department->description ? \Illuminate\Support\Str::limit($department->description, 50) : 'N/A' }}
                                         </td>
                                         <td class="px-6 py-4 text-sm text-zinc-400">
+                                            <span class="inline-flex items-center rounded-full bg-violet-500/20 px-2.5 py-0.5 text-xs font-medium text-violet-300 backdrop-blur-sm transition-all duration-300 hover:scale-110">
+                                                {{ $department->positions_count }} {{ $department->positions_count == 1 ? 'position' : 'positions' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-zinc-400">
                                             <span class="inline-flex items-center rounded-full bg-blue-500/20 px-2.5 py-0.5 text-xs font-medium text-blue-300 backdrop-blur-sm transition-all duration-300 hover:scale-110">
                                                 {{ $department->employees_count }} {{ $department->employees_count == 1 ? 'employee' : 'employees' }}
                                             </span>
                                         </td>
                                         <td class="whitespace-nowrap px-6 py-4 text-sm font-medium">
-                                            <button onclick="openEditModal({{ $department->id }}, '{{ addslashes($department->name) }}', '{{ addslashes($department->description ?? '') }}')" 
-                                                class="mr-2 px-3 py-1.5 rounded-lg text-blue-400 transition-all duration-300 hover:text-blue-300 hover:bg-blue-500/20 hover:scale-110">
+                                            <button type="button" onclick="openEditModal(@js(route('departments.update', $department)), @js($department->name), @js($department->description), @js($department->positions->pluck('name')->implode(', ')))" 
+                                                class="mr-2 px-4 py-2 rounded-lg text-blue-200 transition-all duration-300 hover:text-white hover:bg-blue-500/30 hover:scale-110">
                                                 Edit
                                             </button>
-                                            <button onclick="openDeleteModal({{ $department->id }}, '{{ addslashes($department->name) }}', 'department')" 
-                                                class="px-3 py-1.5 rounded-lg text-red-400 transition-all duration-300 hover:text-red-300 hover:bg-red-500/20 hover:scale-110">
+                                            <button type="button" onclick="openDeleteModal(@js(route('departments.destroy', $department)), @js($department->name))" 
+                                                class="px-4 py-2 rounded-lg text-red-200 transition-all duration-300 hover:text-white hover:bg-red-500/30 hover:scale-110">
                                                 Delete
                                             </button>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="px-6 py-4 text-center text-sm text-zinc-400">
+                                        <td colspan="5" class="px-6 py-4 text-center text-sm text-zinc-400">
                                             No departments found.
                                         </td>
                                     </tr>
@@ -113,12 +126,19 @@
                     <input type="text" name="name" id="edit_name" required
                         class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
                 </div>
-                <div>
-                    <label for="edit_description" class="mb-1 block text-sm font-medium text-zinc-300">Description</label>
-                    <textarea name="description" id="edit_description" rows="4"
-                        class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
-                </div>
-                <div class="flex gap-2">
+                    <div>
+                        <label for="edit_description" class="mb-1 block text-sm font-medium text-zinc-300">Description</label>
+                        <textarea name="description" id="edit_description" rows="4"
+                            class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300"></textarea>
+                    </div>
+                    <div>
+                        <label for="edit_positions" class="mb-1 block text-sm font-medium text-zinc-300">Positions</label>
+                        <input type="text" name="positions" id="edit_positions"
+                            placeholder="e.g., Manager, Coordinator, Specialist (comma-separated)"
+                            class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300">
+                        <p class="mt-1 text-xs text-zinc-400">Enter new positions separated by commas (existing positions will be preserved)</p>
+                    </div>
+                    <div class="flex gap-2">
                     <button type="submit" class="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 text-sm font-medium text-white shadow-lg transition-all duration-300 hover:from-blue-500 hover:to-blue-600 hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#152032]">
                         Update
                     </button>
@@ -131,10 +151,13 @@
     </div>
 
     <script>
-        function openEditModal(id, name, description) {
-            document.getElementById('editForm').action = `/departments/${id}`;
+        const baseUrl = '{{ url('/') }}';
+        
+        function openEditModal(actionUrl, name, description, positions) {
+            document.getElementById('editForm').action = actionUrl;
             document.getElementById('edit_name').value = name;
             document.getElementById('edit_description').value = description || '';
+            document.getElementById('edit_positions').value = positions || '';
             document.getElementById('editModal').classList.remove('hidden');
             document.getElementById('editModal').classList.add('flex');
         }
@@ -152,18 +175,12 @@
         });
 
         // Delete Modal Functions
-        function openDeleteModal(id, name, type) {
+        function openDeleteModal(actionUrl, name) {
             const modal = document.getElementById('deleteModal');
             const form = document.getElementById('deleteForm');
             const message = document.getElementById('deleteMessage');
-            
-            if (type === 'employee') {
-                form.action = `/employees/${id}`;
-                message.textContent = `Are you sure you want to delete employee "${name}"? This action cannot be undone.`;
-            } else {
-                form.action = `/departments/${id}`;
-                message.textContent = `Are you sure you want to delete department "${name}"? This action cannot be undone.`;
-            }
+            form.action = actionUrl;
+            message.textContent = `Are you sure you want to delete department "${name}"? This action cannot be undone.`;
             
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -182,5 +199,37 @@
             }
         });
     </script>
+
+        <style>
+            .management-section label,
+            .management-section select,
+            .management-section input,
+            .management-section textarea {
+                font-size: 1.05rem;
+            }
+
+            .management-section input,
+            .management-section select,
+            .management-section textarea {
+                padding: 0.85rem 1rem;
+                border-radius: 0.9rem;
+            }
+
+            .management-section button {
+                font-size: 1.05rem;
+                padding: 0.85rem 1rem;
+            }
+
+            .management-section table thead th {
+                font-size: 0.95rem;
+                letter-spacing: 0.08em;
+                padding: 1rem 1.25rem;
+            }
+
+            .management-section table tbody td {
+                font-size: 1.05rem;
+                padding: 1.1rem 1.25rem;
+            }
+        </style>
 </x-layouts.app>
 
