@@ -6,15 +6,27 @@ use App\Models\Department;
 use App\Models\Position;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Barryvdh\DomPDF\Facade\Pdf as PDF;
 
 class DepartmentController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $departments = Department::with('positions')->withCount(['employees', 'positions'])->latest()->get();
+        $query = Department::with('positions')->withCount(['employees', 'positions']);
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $departments = $query->latest()->get();
         
         return view('departments.index', compact('departments'));
     }
@@ -91,13 +103,82 @@ class DepartmentController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage (soft delete).
      */
     public function destroy(Department $department)
     {
-        $department->delete();
+        $department->delete(); // Soft delete
 
         return redirect()->route('departments.index')
-            ->with('success', 'Department deleted successfully.');
+            ->with('success', 'Department moved to trash successfully.');
+    }
+
+    /**
+     * Display trashed departments.
+     */
+    public function trash(Request $request)
+    {
+        $query = Department::onlyTrashed()->with('positions')->withCount(['employees', 'positions']);
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $departments = $query->latest('deleted_at')->get();
+        
+        return view('departments.trash', compact('departments'));
+    }
+
+    /**
+     * Restore a trashed department.
+     */
+    public function restore($id)
+    {
+        $department = Department::onlyTrashed()->findOrFail($id);
+        $department->restore();
+
+        return redirect()->route('departments.trash')
+            ->with('success', 'Department restored successfully.');
+    }
+
+    /**
+     * Permanently delete a department.
+     */
+    public function forceDelete($id)
+    {
+        $department = Department::onlyTrashed()->findOrFail($id);
+        $department->forceDelete();
+
+        return redirect()->route('departments.trash')
+            ->with('success', 'Department permanently deleted.');
+    }
+
+    /**
+     * Export departments to PDF.
+     */
+    public function exportPdf(Request $request)
+    {
+        $query = Department::with('positions')->withCount(['employees', 'positions']);
+
+        // Apply same filters as index
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $departments = $query->latest()->get();
+
+        $pdf = PDF::loadView('departments.pdf', compact('departments'));
+        $filename = 'departments_' . date('Y-m-d_His') . '.pdf';
+        
+        return $pdf->download($filename);
     }
 }

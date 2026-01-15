@@ -4,18 +4,26 @@
         @include('partials.head')
     </head>
     <body class="min-h-screen bg-white dark:bg-gradient-to-br dark:from-[#152032] dark:to-[#507382]">
-        <flux:sidebar sticky stashable class="!w-[22rem] border-e border-zinc-200 bg-zinc-50 dark:border-[#507382]/30 dark:bg-gradient-to-b dark:from-[#152032] dark:to-[#507382]">
+        <flux:sidebar sticky stashable class="!w-[22rem] border-e border-[#507382]/30 bg-gradient-to-b from-[#152032] to-[#507382]">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
             <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-4 rtl:space-x-reverse mb-10 px-6 py-5 rounded-3xl transition-all duration-300 hover:bg-white/5 hover:scale-[1.03]" wire:navigate>
                 <x-app-logo class="scale-110" />
             </a>
 
-            <p class="sidebar-heading px-6 mb-3 text-zinc-300 uppercase tracking-[0.5em] text-sm">Platform</p>
+            <p class="sidebar-heading px-6 mb-3 text-zinc-200 uppercase tracking-[0.5em] text-sm">Platform</p>
             <flux:navlist variant="outline" class="px-6">
                 <flux:navlist.group class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" class="sidebar-link" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
-                    <flux:navlist.item icon="layout-grid" :href="route('departments.index')" :current="request()->routeIs('departments.*')" class="sidebar-link" wire:navigate>{{ __('Departments') }}</flux:navlist.item>
+                    <flux:navlist.item icon="layout-grid" :href="route('departments.index')" :current="request()->routeIs('departments.index') || request()->routeIs('departments.store') || request()->routeIs('departments.update')" class="sidebar-link" wire:navigate>{{ __('Departments') }}</flux:navlist.item>
+                </flux:navlist.group>
+            </flux:navlist>
+
+            <p class="sidebar-heading px-6 mb-3 mt-6 text-zinc-200 uppercase tracking-[0.5em] text-sm">Trash</p>
+            <flux:navlist variant="outline" class="px-6">
+                <flux:navlist.group class="grid">
+                    <flux:navlist.item icon="trash" :href="route('employees.trash')" :current="request()->routeIs('employees.trash') || request()->routeIs('employees.restore') || request()->routeIs('employees.force-delete')" class="sidebar-link" wire:navigate>{{ __('Employees Trash') }}</flux:navlist.item>
+                    <flux:navlist.item icon="trash" :href="route('departments.trash')" :current="request()->routeIs('departments.trash') || request()->routeIs('departments.restore') || request()->routeIs('departments.force-delete')" class="sidebar-link" wire:navigate>{{ __('Departments Trash') }}</flux:navlist.item>
                 </flux:navlist.group>
             </flux:navlist>
 
@@ -139,9 +147,17 @@
                 transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
             }
             
+            /* Sidebar background override */
+            [data-flux-sidebar] {
+                background: linear-gradient(to bottom, #152032, #507382) !important;
+                width: 22rem !important;
+                min-width: 22rem !important;
+            }
+            
             .sidebar-heading {
                 font-size: 1.05rem;
                 letter-spacing: 0.6em;
+                color: rgba(228, 228, 231, 0.9) !important;
             }
             
             .sidebar-link {
@@ -151,16 +167,70 @@
                 padding: 1.15rem 1.5rem !important;
                 border-radius: 1.5rem !important;
                 letter-spacing: 0.05em !important;
+                color: rgba(255, 255, 255, 0.9) !important;
+                background-color: transparent !important;
+            }
+            
+            .sidebar-link:hover,
+            .sidebar-link[aria-current="page"],
+            .sidebar-link[data-current="true"] {
+                transform: scale(1.03) !important;
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+                background: linear-gradient(135deg, rgba(21, 32, 50, 0.8), rgba(80, 115, 130, 0.8)) !important;
+                background-color: rgba(80, 115, 130, 0.3) !important;
+                border: 1px solid rgba(80, 115, 130, 0.5) !important;
+            }
+            
+            .sidebar-link[aria-current="page"],
+            .sidebar-link[data-current="true"] {
+                background: linear-gradient(135deg, rgba(80, 115, 130, 0.4), rgba(21, 32, 50, 0.4)) !important;
+                border: 1px solid rgba(80, 115, 130, 0.6) !important;
             }
             
             .sidebar-link svg {
                 width: 1.5rem !important;
                 height: 1.5rem !important;
+                color: rgba(255, 255, 255, 0.9) !important;
             }
             
-            .sidebar-link:hover {
-                transform: scale(1.03) !important;
-                box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.7) !important;
+            /* Override Flux component default hover/active styles */
+            [data-flux-sidebar] button[class*="sidebar-link"],
+            [data-flux-sidebar] a[class*="sidebar-link"],
+            [data-flux-sidebar] [role="menuitem"][class*="sidebar-link"] {
+                background-color: transparent !important;
+            }
+            
+            [data-flux-sidebar] button[class*="sidebar-link"]:hover,
+            [data-flux-sidebar] a[class*="sidebar-link"]:hover,
+            [data-flux-sidebar] [role="menuitem"][class*="sidebar-link"]:hover,
+            [data-flux-sidebar] button[class*="sidebar-link"][aria-current="page"],
+            [data-flux-sidebar] a[class*="sidebar-link"][aria-current="page"],
+            [data-flux-sidebar] [role="menuitem"][class*="sidebar-link"][aria-current="page"] {
+                background: linear-gradient(135deg, rgba(80, 115, 130, 0.3), rgba(21, 32, 50, 0.3)) !important;
+                background-color: rgba(80, 115, 130, 0.3) !important;
+                color: rgba(255, 255, 255, 1) !important;
+            }
+            
+            /* Target Flux navlist items directly */
+            [data-flux-sidebar] [data-flux-navlist-item] {
+                background-color: transparent !important;
+            }
+            
+            [data-flux-sidebar] [data-flux-navlist-item]:hover,
+            [data-flux-sidebar] [data-flux-navlist-item][aria-current="page"],
+            [data-flux-sidebar] [data-flux-navlist-item][data-current="true"] {
+                background: linear-gradient(135deg, rgba(80, 115, 130, 0.3), rgba(21, 32, 50, 0.3)) !important;
+                background-color: rgba(80, 115, 130, 0.3) !important;
+            }
+            
+            /* Prevent white backgrounds on any sidebar interactive element */
+            [data-flux-sidebar] *:hover {
+                background-color: transparent !important;
+            }
+            
+            [data-flux-sidebar] .sidebar-link:hover,
+            [data-flux-sidebar] [class*="navlist-item"]:hover {
+                background: linear-gradient(135deg, rgba(80, 115, 130, 0.3), rgba(21, 32, 50, 0.3)) !important;
             }
             
             /* Smooth input focus transitions */
@@ -170,12 +240,6 @@
             
             input:focus, textarea:focus, select:focus {
                 transform: scale(1.01);
-            }
-            
-            /* Ensure sidebar width */
-            [data-flux-sidebar] {
-                width: 22rem !important;
-                min-width: 22rem !important;
             }
         </style>
 

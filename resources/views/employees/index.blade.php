@@ -54,8 +54,13 @@
             <div class="lg:col-span-1">
                 <div class="rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
                     <h2 class="mb-4 text-lg font-semibold text-white">Add New Employee</h2>
-                    <form action="{{ route('employees.store') }}" method="POST" class="space-y-3">
+                    <form action="{{ route('employees.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                         @csrf
+                        <div>
+                            <label for="photo" class="mb-1 block text-xs font-medium text-zinc-300">Photo (JPG/PNG, max 2MB)</label>
+                            <input type="file" name="photo" id="photo" accept="image/jpeg,image/jpg,image/png"
+                                class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-600 file:text-white hover:file:bg-blue-700 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label for="first_name" class="mb-1 block text-xs font-medium text-zinc-300">First Name</label>
@@ -99,7 +104,7 @@
                         </div>
                         <div>
                             <label for="position_id" class="mb-1 block text-xs font-medium text-zinc-300">Position</label>
-                            <select name="position_id" id="position_id" required
+                            <select name="position_id" id="position_id" required disabled
                                 class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300">
                                 <option value="">Select Department First</option>
                             </select>
@@ -119,12 +124,50 @@
             <div class="lg:col-span-2">
                 <div class="rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
                     <div class="border-b border-[#507382]/30 px-6 py-4">
-                        <h2 class="text-lg font-semibold text-white">Employees</h2>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <h2 class="text-lg font-semibold text-white">Employees</h2>
+                            <a href="{{ route('employees.export-pdf', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-lg transition-all duration-300 hover:from-emerald-500 hover:to-emerald-600 hover:scale-105 hover:shadow-xl">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Export PDF
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Search and Filter Section -->
+                    <div class="border-b border-[#507382]/30 px-6 py-4 bg-[#152032]/40">
+                        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-col sm:flex-row gap-3">
+                            <div class="flex-1">
+                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, email, or position..." 
+                                    class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-4 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            </div>
+                            <div class="sm:w-48">
+                                <select name="department_id" class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-4 py-2 text-sm text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                                    <option value="">All Departments</option>
+                                    @foreach($departments as $department)
+                                        <option value="{{ $department->id }}" {{ request('department_id') == $department->id ? 'selected' : '' }}>
+                                            {{ $department->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="submit" class="rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 text-sm font-medium text-white shadow-lg transition-all duration-300 hover:from-blue-500 hover:to-blue-600 hover:scale-105">
+                                    Search
+                                </button>
+                                @if(request()->hasAny(['search', 'department_id']))
+                                    <a href="{{ route('dashboard') }}" class="rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-4 py-2 text-sm font-medium text-zinc-300 transition-all duration-300 hover:bg-[#152032]/80 hover:text-white">
+                                        Clear
+                                    </a>
+                                @endif
+                            </div>
+                        </form>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full">
                     <thead class="bg-[#152032]/80 backdrop-blur-sm">
                         <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Photo</th>
                             <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Name</th>
                             <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Email</th>
                             <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-400">Position</th>
@@ -136,6 +179,16 @@
                     <tbody class="divide-y divide-zinc-700/50 bg-transparent">
                         @forelse($employees as $employee)
                             <tr class="transition-all duration-300 hover:bg-[#152032]/50 hover:scale-[1.01] hover:shadow-lg cursor-pointer">
+                                <td class="whitespace-nowrap px-6 py-4 text-sm">
+                                    @if($employee->photo)
+                                        <img src="{{ Storage::url($employee->photo) }}" alt="{{ $employee->full_name }}" 
+                                            class="h-10 w-10 rounded-full object-cover ring-2 ring-[#507382]/50">
+                                    @else
+                                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-semibold text-white ring-2 ring-[#507382]/50">
+                                            {{ $employee->initials }}
+                                        </div>
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-white transition-all duration-300">
                                     {{ $employee->full_name }}
                                 </td>
@@ -169,11 +222,22 @@
                                     </span>
                                 </td>
                                 <td class="whitespace-nowrap px-6 py-4 text-sm font-medium">
-                                    <button onclick="openEditModal({{ $employee->id }}, '{{ $employee->first_name }}', '{{ $employee->last_name }}', '{{ $employee->email }}', '{{ $employee->phone }}', '{{ $employee->hire_date->format('Y-m-d') }}', '{{ $employee->position }}', {{ $employee->position_id ?? 'null' }}, '{{ $employee->salary }}', {{ $employee->department_id ?? 'null' }})" 
+                                    <button type="button"
+                                        onclick="openEditModal(@js(route('employees.update', $employee)),
+                                            @js($employee->first_name),
+                                            @js($employee->last_name),
+                                            @js($employee->email),
+                                            @js($employee->phone ?? ''),
+                                            @js($employee->hire_date->format('Y-m-d')),
+                                            @js($employee->position_id ?? 'null'),
+                                            @js($employee->salary ?? ''),
+                                            @js($employee->department_id ?? 'null'),
+                                            @js($employee->photo ? Storage::url($employee->photo) : ''))" 
                                         class="mr-2 px-3 py-1.5 rounded-lg text-blue-400 transition-all duration-300 hover:text-blue-300 hover:bg-blue-500/20 hover:scale-110">
                                         Edit
                                     </button>
-                                    <button onclick="openDeleteModal({{ $employee->id }}, '{{ addslashes($employee->full_name) }}', 'employee')" 
+                                    <button type="button"
+                                        onclick="openDeleteModal(@js(route('employees.destroy', $employee)), @js($employee->full_name), 'employee')" 
                                         class="px-3 py-1.5 rounded-lg text-red-400 transition-all duration-300 hover:text-red-300 hover:bg-red-500/20 hover:scale-110">
                                         Delete
                                     </button>
@@ -181,7 +245,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-4 text-center text-sm text-zinc-400">
+                                <td colspan="7" class="px-6 py-4 text-center text-sm text-zinc-400">
                                     No employees found.
                                 </td>
                             </tr>
@@ -216,9 +280,15 @@
     <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
         <div class="w-full max-w-md rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032] to-[#507382] p-6 shadow-2xl backdrop-blur-sm">
             <h2 class="mb-4 text-lg font-semibold text-white">Edit Employee</h2>
-            <form id="editForm" method="POST" class="space-y-4">
+            <form id="editForm" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @method('PUT')
+                <div>
+                    <label for="edit_photo" class="mb-1 block text-sm font-medium text-zinc-300">Photo (JPG/PNG, max 2MB)</label>
+                    <div id="edit_photo_preview" class="mb-2"></div>
+                    <input type="file" name="photo" id="edit_photo" accept="image/jpeg,image/jpg,image/png"
+                        class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-3 py-2 text-sm text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-600 file:text-white hover:file:bg-blue-700 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
                 <div>
                     <label for="edit_first_name" class="mb-1 block text-sm font-medium text-zinc-300">First Name</label>
                     <input type="text" name="first_name" id="edit_first_name" required
@@ -288,44 +358,91 @@
         async function loadPositions(departmentId, positionSelectId, selectedPositionId = null) {
             const positionSelect = document.getElementById(positionSelectId);
             
-            if (!departmentId) {
-                positionSelect.innerHTML = '<option value="">Select Department First</option>';
+            if (!positionSelect) {
+                console.error('Position select element not found:', positionSelectId);
                 return;
             }
             
+            if (!departmentId || departmentId === '') {
+                positionSelect.innerHTML = '<option value="">Select Department First</option>';
+                positionSelect.disabled = true;
+                return;
+            }
+            
+            // Enable the position select
+            positionSelect.disabled = false;
+            positionSelect.innerHTML = '<option value="">Loading positions...</option>';
+            
             try {
                 const response = await fetch(`${baseUrl}/employees/positions/${departmentId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
                 const positions = await response.json();
+                
+                if (!Array.isArray(positions)) {
+                    throw new Error('Invalid response format');
+                }
                 
                 positionSelect.innerHTML = '<option value="">Select Position</option>';
                 
-                positions.forEach(position => {
-                    const option = document.createElement('option');
-                    option.value = position.id;
-                    option.textContent = position.name;
-                    if (selectedPositionId && position.id == selectedPositionId) {
-                        option.selected = true;
-                    }
-                    positionSelect.appendChild(option);
-                });
+                if (positions.length === 0) {
+                    positionSelect.innerHTML = '<option value="">No positions available</option>';
+                } else {
+                    positions.forEach(position => {
+                        const option = document.createElement('option');
+                        option.value = position.id;
+                        option.textContent = position.name;
+                        if (selectedPositionId && position.id == selectedPositionId) {
+                            option.selected = true;
+                        }
+                        positionSelect.appendChild(option);
+                    });
+                }
             } catch (error) {
                 console.error('Error loading positions:', error);
                 positionSelect.innerHTML = '<option value="">Error loading positions</option>';
             }
         }
         
-        // Handle department change for add form
-        document.getElementById('department_id')?.addEventListener('change', function() {
-            loadPositions(this.value, 'position_id');
+        // Initialize department and position dropdowns
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle department change for add form
+            const departmentSelect = document.getElementById('department_id');
+            const positionSelect = document.getElementById('position_id');
+            
+            if (departmentSelect) {
+                departmentSelect.addEventListener('change', function() {
+                    loadPositions(this.value, 'position_id');
+                });
+                
+                // Load positions if department is already selected (e.g., from old input)
+                if (departmentSelect.value) {
+                    loadPositions(departmentSelect.value, 'position_id');
+                } else {
+                    if (positionSelect) {
+                        positionSelect.disabled = true;
+                    }
+                }
+            } else {
+                if (positionSelect) {
+                    positionSelect.disabled = true;
+                }
+            }
+            
+            // Handle department change for edit form
+            const editDepartmentSelect = document.getElementById('edit_department_id');
+            if (editDepartmentSelect) {
+                editDepartmentSelect.addEventListener('change', function() {
+                    loadPositions(this.value, 'edit_position_id');
+                });
+            }
         });
         
-        // Handle department change for edit form
-        document.getElementById('edit_department_id')?.addEventListener('change', function() {
-            loadPositions(this.value, 'edit_position_id');
-        });
-        
-        function openEditModal(id, firstName, lastName, email, phone, hireDate, position, positionId, salary, departmentId) {
-            document.getElementById('editForm').action = `${baseUrl}/employees/${id}`;
+        function openEditModal(actionUrl, firstName, lastName, email, phone, hireDate, positionId, salary, departmentId, currentPhoto) {
+            document.getElementById('editForm').action = actionUrl;
             document.getElementById('edit_first_name').value = firstName;
             document.getElementById('edit_last_name').value = lastName;
             document.getElementById('edit_email').value = email;
@@ -334,11 +451,20 @@
             document.getElementById('edit_salary').value = salary || '';
             document.getElementById('edit_department_id').value = departmentId || '';
             
+            // Show current photo preview
+            const preview = document.getElementById('edit_photo_preview');
+            if (currentPhoto) {
+                preview.innerHTML = `<img src="${currentPhoto}" alt="Current photo" class="h-20 w-20 rounded-full object-cover ring-2 ring-[#507382]/50 mb-2">`;
+            } else {
+                preview.innerHTML = '';
+            }
+            
             // Load positions for the selected department
-            if (departmentId) {
+            if (departmentId && departmentId !== 'null') {
                 loadPositions(departmentId, 'edit_position_id', positionId);
             } else {
                 document.getElementById('edit_position_id').innerHTML = '<option value="">Select Department First</option>';
+                document.getElementById('edit_position_id').disabled = true;
             }
             
             document.getElementById('editModal').classList.remove('hidden');
@@ -358,17 +484,16 @@
         });
 
         
-        function openDeleteModal(id, name, type) {
+        function openDeleteModal(actionUrl, name, type) {
             const modal = document.getElementById('deleteModal');
             const form = document.getElementById('deleteForm');
             const message = document.getElementById('deleteMessage');
             
+            form.action = actionUrl;
             if (type === 'employee') {
-                form.action = `${baseUrl}/employees/${id}`;
-                message.textContent = `Are you sure you want to delete employee "${name}"? This action cannot be undone.`;
+                message.textContent = `Are you sure you want to move employee "${name}" to trash? This action can be undone from the Trash page.`;
             } else {
-                form.action = `${baseUrl}/departments/${id}`;
-                message.textContent = `Are you sure you want to delete department "${name}"? This will set all related employees' department to null.`;
+                message.textContent = `Are you sure you want to move department "${name}" to trash? This will set all related employees' department to null.`;
             }
             
             modal.classList.remove('hidden');

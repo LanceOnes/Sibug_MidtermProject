@@ -5,11 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Employee extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'uuid',
@@ -17,6 +18,7 @@ class Employee extends Model
         'last_name',
         'email',
         'phone',
+        'photo',
         'hire_date',
         'position',
         'position_id',
@@ -53,5 +55,12 @@ class Employee extends Model
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        $first = strtoupper(substr($this->first_name, 0, 1));
+        $last = strtoupper(substr($this->last_name, 0, 1));
+        return $first . $last;
     }
 }

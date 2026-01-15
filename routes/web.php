@@ -17,12 +17,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard redirects to employees
     Route::get('dashboard', [EmployeeController::class, 'index'])->name('dashboard');
     
-    // Employees routes
-    Route::resource('employees', EmployeeController::class);
+    // Employees routes - custom routes first to avoid conflicts
     Route::get('employees/positions/{departmentId}', [EmployeeController::class, 'getPositionsByDepartment'])->name('employees.positions');
+    Route::get('employees/trash', [EmployeeController::class, 'trash'])->name('employees.trash');
+    Route::get('employees/export/pdf', [EmployeeController::class, 'exportPdf'])->name('employees.export-pdf');
+    Route::post('employees/{id}/restore', [EmployeeController::class, 'restore'])->name('employees.restore');
+    Route::delete('employees/{id}/force-delete', [EmployeeController::class, 'forceDelete'])->name('employees.force-delete');
     
-    // Departments routes
-    Route::resource('departments', DepartmentController::class);
+    // Employees resource routes (excluding show method since we don't need it)
+    Route::resource('employees', EmployeeController::class)->except(['show']);
+    
+    // Departments routes - custom routes first to avoid conflicts
+    Route::get('departments/trash', [DepartmentController::class, 'trash'])->name('departments.trash');
+    Route::get('departments/export/pdf', [DepartmentController::class, 'exportPdf'])->name('departments.export-pdf');
+    Route::post('departments/{id}/restore', [DepartmentController::class, 'restore'])->name('departments.restore');
+    Route::delete('departments/{id}/force-delete', [DepartmentController::class, 'forceDelete'])->name('departments.force-delete');
+    
+    // Departments resource routes (excluding show method since we don't need it)
+    Route::resource('departments', DepartmentController::class)->except(['show']);
 });
 
 Route::middleware(['auth'])->group(function () {

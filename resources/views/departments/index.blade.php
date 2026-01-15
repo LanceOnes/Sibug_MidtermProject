@@ -38,7 +38,34 @@
             <div class="lg:col-span-2">
                 <div class="rounded-xl border border-[#507382]/30 bg-gradient-to-br from-[#152032]/95 to-[#507382]/95 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
                     <div class="border-b border-zinc-700 px-6 py-4">
-                        <h2 class="text-lg font-semibold text-white">Departments</h2>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <h2 class="text-lg font-semibold text-white">Departments</h2>
+                            <a href="{{ route('departments.export-pdf', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-lg transition-all duration-300 hover:from-emerald-500 hover:to-emerald-600 hover:scale-105 hover:shadow-xl">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Export PDF
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Search Section -->
+                    <div class="border-b border-[#507382]/30 px-6 py-4 bg-[#152032]/40">
+                        <form method="GET" action="{{ route('departments.index') }}" class="flex flex-col sm:flex-row gap-3">
+                            <div class="flex-1">
+                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or description..." 
+                                    class="w-full rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-4 py-2 text-sm text-white placeholder-zinc-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="submit" class="rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 text-sm font-medium text-white shadow-lg transition-all duration-300 hover:from-blue-500 hover:to-blue-600 hover:scale-105">
+                                    Search
+                                </button>
+                                @if(request()->has('search'))
+                                    <a href="{{ route('departments.index') }}" class="rounded-lg border border-[#507382]/40 bg-[#152032]/60 px-4 py-2 text-sm font-medium text-zinc-300 transition-all duration-300 hover:bg-[#152032]/80 hover:text-white">
+                                        Clear
+                                    </a>
+                                @endif
+                            </div>
+                        </form>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full">
@@ -75,7 +102,7 @@
                                                 class="mr-2 px-4 py-2 rounded-lg text-blue-200 transition-all duration-300 hover:text-white hover:bg-blue-500/30 hover:scale-110">
                                                 Edit
                                             </button>
-                                            <button type="button" onclick="openDeleteModal(@js(route('departments.destroy', $department)), @js($department->name))" 
+                                            <button type="button" onclick="openDeleteModal(@js(route('departments.destroy', $department)), @js($department->name), 'department')" 
                                                 class="px-4 py-2 rounded-lg text-red-200 transition-all duration-300 hover:text-white hover:bg-red-500/30 hover:scale-110">
                                                 Delete
                                             </button>
@@ -167,20 +194,23 @@
             document.getElementById('editModal').classList.remove('flex');
         }
 
-        // Close modal when clicking outside
+ 
         document.getElementById('editModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeEditModal();
             }
         });
 
-        // Delete Modal Functions
-        function openDeleteModal(actionUrl, name) {
+        function openDeleteModal(actionUrl, name, type) {
             const modal = document.getElementById('deleteModal');
             const form = document.getElementById('deleteForm');
             const message = document.getElementById('deleteMessage');
             form.action = actionUrl;
-            message.textContent = `Are you sure you want to delete department "${name}"? This action cannot be undone.`;
+            if (type === 'employee') {
+                message.textContent = `Are you sure you want to move employee "${name}" to trash? This action can be undone from the Trash page.`;
+            } else {
+                message.textContent = `Are you sure you want to move department "${name}" to trash? This will set all related employees' department to null.`;
+            }
             
             modal.classList.remove('hidden');
             modal.classList.add('flex');
